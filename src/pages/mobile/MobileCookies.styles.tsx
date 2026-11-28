@@ -40,24 +40,37 @@ export const HomeLink = styled.button`
   flex: none;
 `;
 
+// The circle's size is derived (via --circle-cap below) from whatever's
+// actually left over after the two arrows, their gaps and the padding — so
+// the arrows can never get pushed off-screen by a too-large circle, on any
+// viewport width.
 export const CarouselArea = styled.div`
+  --arrow-w: clamp(36px, 11vw, 60px);
+  --gap: clamp(4px, 1.5vw, 10px);
+  --pad: clamp(8px, 2vw, 16px);
+  --circle-cap: min(
+    calc(100vw - 2 * var(--arrow-w) - 2 * var(--gap) - 2 * var(--pad)),
+    46vh,
+    360px
+  );
+
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(4px, 2vw, 14px);
-  padding: 12px;
+  gap: var(--gap);
+  padding: var(--pad);
   min-height: 0;
 `;
 
 export const ArrowButton = styled.button`
-  width: clamp(48px, 15vw, 68px);
-  height: clamp(48px, 15vw, 68px);
+  width: var(--arrow-w);
+  height: var(--arrow-w);
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  font-size: clamp(26px, 8vw, 36px);
+  font-size: calc(var(--arrow-w) * 0.55);
   line-height: 1;
   color: #333;
   cursor: pointer;
@@ -69,7 +82,7 @@ export const ArrowButton = styled.button`
 
 export const BigCookie = styled(motion.button)`
   flex: 1;
-  max-width: min(78vw, 420px);
+  max-width: var(--circle-cap);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -81,14 +94,14 @@ export const BigCookie = styled(motion.button)`
 `;
 
 export const BigCookieCircle = styled.div`
-  width: min(70vw, 46vh, 360px);
-  height: min(70vw, 46vh, 360px);
+  width: var(--circle-cap);
+  height: var(--circle-cap);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #e8b07a, #c4784a);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(90px, 28vw, 160px);
+  font-size: calc(var(--circle-cap) * 0.44);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 `;

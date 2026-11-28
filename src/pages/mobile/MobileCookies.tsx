@@ -16,6 +16,14 @@ import {
   TapHint,
 } from "./MobileCookies.styles";
 
+// The kitchen-sink card's fade + scale, now used for every cookie.
+const CARD_VARIANT = {
+  initial: { opacity: 0, scale: 0.9 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.9 },
+  transition: { duration: 0.2 },
+};
+
 export default function MobileCookies() {
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
@@ -42,10 +50,10 @@ export default function MobileCookies() {
         <AnimatePresence mode="wait">
           <BigCookie
             key={cookie.id}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
+            initial={CARD_VARIANT.initial}
+            animate={CARD_VARIANT.animate}
+            exit={CARD_VARIANT.exit}
+            transition={CARD_VARIANT.transition}
             whileTap={{ scale: 0.95 }}
             onClick={() => setRecipeOpen(true)}
           >

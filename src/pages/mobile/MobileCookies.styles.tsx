@@ -9,33 +9,33 @@ export const CookiesScreen = styled.div`
   overflow: hidden;
   background: #f8f8f8;
   background-size: 30px 30px;
-  background-image: linear-gradient(to right, #c0392b 1px, transparent 1px),
-    linear-gradient(to bottom, #2e7d32 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgba(192, 57, 43, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 125, 50, 0.22) 1px, transparent 1px);
 `;
 
 export const CookiesHeader = styled.header`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 24px 18px 8px;
   flex: none;
 
   h1 {
     font-family: "Instrument Serif", serif;
-    font-size: 28px;
+    font-size: clamp(28px, 7vw, 36px);
     margin: 0;
     color: #222;
   }
 `;
 
 export const HomeLink = styled.button`
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.85);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
   flex: none;
 `;
@@ -45,18 +45,19 @@ export const CarouselArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px;
+  gap: clamp(4px, 2vw, 14px);
+  padding: 12px;
+  min-height: 0;
 `;
 
 export const ArrowButton = styled.button`
-  width: 52px;
-  height: 52px;
+  width: clamp(48px, 15vw, 68px);
+  height: clamp(48px, 15vw, 68px);
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  font-size: 30px;
+  font-size: clamp(26px, 8vw, 36px);
   line-height: 1;
   color: #333;
   cursor: pointer;
@@ -68,11 +69,11 @@ export const ArrowButton = styled.button`
 
 export const BigCookie = styled(motion.button)`
   flex: 1;
-  max-width: 260px;
+  max-width: min(78vw, 420px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: clamp(12px, 3vh, 22px);
   background: none;
   border: none;
   cursor: pointer;
@@ -80,20 +81,21 @@ export const BigCookie = styled(motion.button)`
 `;
 
 export const BigCookieCircle = styled.div`
-  width: 200px;
-  height: 200px;
+  width: min(70vw, 46vh, 360px);
+  height: min(70vw, 46vh, 360px);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #e8b07a, #c4784a);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 92px;
+  font-size: clamp(90px, 28vw, 160px);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
 `;
 
 export const BigCookieLabel = styled.span`
   font-family: "Caveat", cursive;
-  font-size: 32px;
+  font-size: clamp(28px, 8vw, 42px);
   color: #3d2314;
   text-align: center;
   line-height: 1.1;

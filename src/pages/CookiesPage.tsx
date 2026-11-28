@@ -24,11 +24,11 @@ const GridBackground = styled.div`
   background-color: #f8f8f8;
   background-image:
     /* thicker accent lines every 120px (down = red, across = green) */
-    linear-gradient(to right, #c0392b 2.5px, transparent 2.5px),
-    linear-gradient(to bottom, #2e7d32 2.5px, transparent 2.5px),
+    linear-gradient(to right, rgba(192, 57, 43, 0.35) 2.5px, transparent 2.5px),
+    linear-gradient(to bottom, rgba(46, 125, 50, 0.35) 2.5px, transparent 2.5px),
     /* regular thin grid every 30px */
-    linear-gradient(to right, #c0392b 1px, transparent 1px),
-    linear-gradient(to bottom, #2e7d32 1px, transparent 1px);
+    linear-gradient(to right, rgba(192, 57, 43, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 125, 50, 0.22) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 30px 30px, 30px 30px;
 `;
 
@@ -47,11 +47,14 @@ function CookiesDesktop() {
         {cookies.map((cookie) => (
           <CookieCard key={cookie.id} cookie={cookie} onClick={setActiveCookie} />
         ))}
-
-        {activeCookie && (
-          <NotesModal cookie={activeCookie} onClose={() => setActiveCookie(null)} />
-        )}
       </DesktopStage>
+
+      {/* Rendered outside DesktopStage (fixed to the real viewport, like MacDock)
+          so it can be dragged/resized/maximized using real screen coordinates
+          instead of the zoomed 1440x900 design canvas. */}
+      {activeCookie && (
+        <NotesModal cookie={activeCookie} onClose={() => setActiveCookie(null)} />
+      )}
       <MacDock />
     </>
   );

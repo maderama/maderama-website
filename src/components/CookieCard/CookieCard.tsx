@@ -1,5 +1,10 @@
 import { CardWrapper, CookiePlaceholder, CookieLabel } from "./CookieCard.styles";
 
+export type IngredientGroup = {
+  label?: string;
+  items: string[];
+};
+
 export type Cookie = {
   id: string;
   name: string;
@@ -8,6 +13,9 @@ export type Cookie = {
   x: string;
   y: string;
   rotate?: number;
+  yield?: string;
+  ingredients?: IngredientGroup[];
+  method?: string[];
 };
 
 type CookieCardProps = {
@@ -27,8 +35,8 @@ export default function CookieCard({ cookie, onClick }: CookieCardProps) {
         <img
           src={cookie.image}
           alt={cookie.name}
-          width={120}
-          height={120}
+          width={200}
+          height={200}
           style={{ borderRadius: "50%", objectFit: "cover" }}
         />
       ) : (

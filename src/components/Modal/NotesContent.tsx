@@ -1,21 +1,63 @@
-import { NotesCookieName, NotesSection, NotesText } from "./NotesModal.styles";
-import type { Cookie } from "../CookieCard/CookieCard";
+import {
+  NotesCookieName,
+  NotesYield,
+  NotesSection,
+  NotesHeading,
+  NotesSubHeading,
+  NotesTimestamp,
+  IngredientGroup,
+  IngredientsList,
+  IngredientItem,
+  MethodList,
+  MethodItem,
+} from "./NotesModal.styles";
+import type { Cookie, IngredientGroup as IngredientGroupType } from "../CookieCard/CookieCard";
+
+const timestamp = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+}).format(new Date(new Date().getFullYear(), 11, 25, 0, 1));
+
+const defaultIngredients: IngredientGroupType[] = [{ items: ["(add your recipe here)"] }];
+const defaultMethod = ["(add your recipe here)"];
 
 // Shared notes body, used by both the draggable desktop NotesModal and the
 // mobile notes sheet.
 export default function NotesContent({ cookie }: { cookie: Cookie }) {
+  const ingredientGroups = cookie.ingredients ?? defaultIngredients;
+  const method = cookie.method ?? defaultMethod;
+
   return (
     <>
+      <NotesTimestamp>{timestamp}</NotesTimestamp>
       <NotesCookieName>
         {cookie.name} {cookie.emoji}
       </NotesCookieName>
+      {cookie.yield && <NotesYield>{cookie.yield}</NotesYield>}
       <NotesSection>
-        <NotesText>ingredients:</NotesText>
-        <NotesText>- (add your recipe here)</NotesText>
+        <NotesHeading>Ingredients</NotesHeading>
+        {ingredientGroups.map((group, i) => (
+          <IngredientGroup key={i}>
+            {group.label && <NotesSubHeading>{group.label}</NotesSubHeading>}
+            <IngredientsList>
+              {group.items.map((ingredient, j) => (
+                <IngredientItem key={j}>{ingredient}</IngredientItem>
+              ))}
+            </IngredientsList>
+          </IngredientGroup>
+        ))}
       </NotesSection>
       <NotesSection>
-        <NotesText>notes:</NotesText>
-        <NotesText>- (your little story about this one)</NotesText>
+        <NotesHeading>Method</NotesHeading>
+        <MethodList>
+          {method.map((step, i) => (
+            <MethodItem key={i}>{step}</MethodItem>
+          ))}
+        </MethodList>
       </NotesSection>
     </>
   );

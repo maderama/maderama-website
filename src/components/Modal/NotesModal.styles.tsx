@@ -1,57 +1,122 @@
 import styled from "styled-components";
-import { motion } from "framer-motion";
 
-export const NotesWindow = styled(motion.div)`
-  position: absolute;
-  width: 380px;
-  height: 480px;
-  border-radius: 10px;
+// Outer frame: positioned/sized by NotesModal's own drag/resize logic, fixed
+// to the real viewport. Deliberately has no overflow/border-radius so the
+// resize handles can sit half-outside its edges and stay clickable.
+export const NotesWindowFrame = styled.div`
+  position: fixed;
+  z-index: 3500;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+`;
+
+// Inner box: the actual visible window chrome, clipped to rounded corners.
+export const NotesWindowInner = styled.div`
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  z-index: 2000;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
+`;
+
+export const ResizeHandle = styled.div`
+  position: absolute;
+  z-index: 10;
 `;
 
 export const NotesBody = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 8px 20px 20px 20px;
-  background-color: #fef9c3;
-  background-image: linear-gradient(
-      to right,
-      transparent 44px,
-      #f4a9a0 44px,
-      #f4a9a0 45px,
-      transparent 45px
-    ),
-    repeating-linear-gradient(
-      transparent,
-      transparent 27px,
-      rgba(0, 0, 0, 0.07) 27px,
-      rgba(0, 0, 0, 0.07) 28px
-    );
+  padding: 4px 20px 20px 20px;
+  background-color: #ffffff;
+  text-align: left;
+`;
+
+export const NotesTimestamp = styled.div`
+  font-size: 11px;
+  color: #8e8e93;
+  text-align: center;
+  margin: 0 0 14px 0;
 `;
 
 export const NotesCookieName = styled.h2`
-  font-family: "Caveat", cursive;
-  font-size: 26px;
-  color: #3d2314;
-  margin: 8px 0 20px 52px;
-  line-height: 28px;
-  font-weight: 600;
+  font-size: 21px;
+  font-weight: 700;
+  color: #1c1c1e;
+  margin: 0 0 4px 0;
+  line-height: 1.25;
+`;
+
+export const NotesYield = styled.div`
+  font-size: 12px;
+  color: #8e8e93;
+  margin: 0 0 16px 0;
 `;
 
 export const NotesSection = styled.div`
-  margin: 0 0 8px 52px;
+  margin: 0 0 18px 0;
 `;
 
-export const NotesText = styled.p`
-  font-family: "Caveat", cursive;
-  font-size: 19px;
-  color: #444;
+export const NotesHeading = styled.h3`
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1c1e;
+  margin: 0 0 9px 0;
+  line-height: 1.3;
+`;
+
+export const IngredientGroup = styled.div`
+  margin: 0 0 12px 0;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+`;
+
+export const NotesSubHeading = styled.h4`
+  font-size: 12px;
+  font-weight: 700;
+  color: #8e8e93;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 5px 0;
+`;
+
+export const IngredientsList = styled.ul`
+  list-style: none;
   margin: 0;
-  line-height: 28px;
+  padding: 0;
+`;
+
+export const IngredientItem = styled.li`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #1c1c1e;
+  line-height: 1.5;
+  padding: 2px 0;
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid #c7c7cc;
+  }
+`;
+
+export const MethodList = styled.ol`
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 13px;
+  color: #1c1c1e;
+  line-height: 1.6;
+`;
+
+export const MethodItem = styled.li`
+  padding: 2px 0;
 `;

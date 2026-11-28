@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { cookies } from "../../data/cookies";
-import MobileSheet from "../../components/mobile/MobileSheet";
+import NotesSheet from "../../components/mobile/NotesSheet";
 import NotesContent from "../../components/Modal/NotesContent";
 import {
   CookiesScreen,
@@ -49,7 +49,17 @@ export default function MobileCookies() {
             whileTap={{ scale: 0.95 }}
             onClick={() => setRecipeOpen(true)}
           >
-            <BigCookieCircle>{cookie.emoji}</BigCookieCircle>
+            <BigCookieCircle>
+              {cookie.image ? (
+                <img
+                  src={cookie.image}
+                  alt={cookie.name}
+                  style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+                />
+              ) : (
+                cookie.emoji
+              )}
+            </BigCookieCircle>
             <BigCookieLabel>{cookie.name}</BigCookieLabel>
             <TapHint>tap for the recipe</TapHint>
           </BigCookie>
@@ -62,13 +72,9 @@ export default function MobileCookies() {
 
       <AnimatePresence>
         {recipeOpen && (
-          <MobileSheet
-            key="recipe"
-            title={cookie.name}
-            onClose={() => setRecipeOpen(false)}
-          >
+          <NotesSheet key="recipe" onClose={() => setRecipeOpen(false)}>
             <NotesContent cookie={cookie} />
-          </MobileSheet>
+          </NotesSheet>
         )}
       </AnimatePresence>
     </CookiesScreen>

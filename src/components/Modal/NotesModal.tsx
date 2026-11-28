@@ -15,8 +15,9 @@ const MIN_WIDTH = 320;
 const MIN_HEIGHT = 360;
 // MacDock's own footprint: 32px bottom offset + 16px padding + 56px icon height,
 // plus a little breathing room. Reserved so maximizing/centering don't sit the
-// window underneath (or needlessly far above) the dock.
-const DOCK_RESERVE = 120;
+// window underneath (or needlessly far above) the dock. Also reused by
+// CookiesPage so the cookie grid centers against the same usable band.
+export const DOCK_RESERVE = 120;
 
 type HandleDir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 

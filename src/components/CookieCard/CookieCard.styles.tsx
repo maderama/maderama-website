@@ -2,33 +2,44 @@ import { motion } from "framer-motion";
 import styled from "styled-components";
 
 export const CardWrapper = styled(motion.div)`
-  position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
   user-select: none;
-  z-index: 100;
+`;
+
+// Sized off the --circle-size custom property set by the honeycomb layout
+// (CookiesPage), so every circle, the label curving around it, and the
+// cluster's own spacing all scale together from one value.
+export const CookieImageWrapper = styled.div`
+  position: relative;
+  width: var(--circle-size);
+  height: var(--circle-size);
 `;
 
 export const CookiePlaceholder = styled.div`
-  width: 200px;
-  height: 200px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #e8b07a, #c4784a);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 84px;
+  font-size: calc(var(--circle-size) * 0.415);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
 `;
 
-export const CookieLabel = styled.span`
-  font-family: "Caveat", cursive;
-  font-size: 24px;
-  margin-top: 10px;
-  color: #3d2314;
-  text-align: center;
-  max-width: 200px;
-  line-height: 1.2;
+// Sized proportionally beyond the circle (radius 130 of a 260px reference
+// circle) since the label curves along a radius of 165 (outside the rim)
+// plus room for ascenders/descenders — same ratio, just scaled to whatever
+// --circle-size resolves to.
+export const CookieLabelSvg = styled.svg`
+  position: absolute;
+  top: calc(var(--circle-size) * -0.2308);
+  left: calc(var(--circle-size) * -0.2308);
+  width: calc(var(--circle-size) * 1.4615);
+  height: calc(var(--circle-size) * 1.4615);
+  pointer-events: none;
+  overflow: visible;
 `;

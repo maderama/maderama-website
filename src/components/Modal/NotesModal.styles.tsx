@@ -120,3 +120,13 @@ export const MethodList = styled.ol`
 export const MethodItem = styled.li`
   padding: 2px 0;
 `;
+
+export const NotesCredit = styled.div`
+  margin: 18px 0 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+  font-size: 12px;
+  font-style: italic;
+  color: #8e8e93;
+  line-height: 1.5;
+`;

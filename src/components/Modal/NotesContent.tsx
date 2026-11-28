@@ -5,6 +5,7 @@ import {
   NotesHeading,
   NotesSubHeading,
   NotesTimestamp,
+  NotesCredit,
   IngredientGroup,
   IngredientsList,
   IngredientItem,
@@ -59,6 +60,7 @@ export default function NotesContent({ cookie }: { cookie: Cookie }) {
           ))}
         </MethodList>
       </NotesSection>
+      {cookie.credit && <NotesCredit>{cookie.credit}</NotesCredit>}
     </>
   );
 }

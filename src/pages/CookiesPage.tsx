@@ -7,7 +7,7 @@ import CookieCard, { Cookie } from "../components/CookieCard/CookieCard";
 import NotesModal, { DOCK_RESERVE } from "../components/Modal/NotesModal";
 import SparkleCursor from "../components/SparkleCursor/SparkleCursor";
 import MobileCookies from "./mobile/MobileCookies";
-import { useIsTouch } from "../hooks/useMediaQuery";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { cookies } from "../data/cookies";
 import { BackButton } from "./NavStyles";
 
@@ -25,17 +25,23 @@ const GridBackground = styled.div`
     linear-gradient(to bottom, rgba(46, 125, 50, 0.22) 1px, transparent 1px);
 `;
 
-// Below this viewport width, the 4-wide honeycomb row physically can't fit
-// (see the width math on Honeycomb below) — a 2-column grid takes over
-// instead, so nothing ever gets pushed off-screen.
-const HONEYCOMB_MIN_WIDTH = 1180;
+// Standard tablet-landscape breakpoint (iPad landscape / Tailwind's `lg`).
+// Honeycomb shrinks gradually (via HONEYCOMB_FLOOR_PX below) all the way
+// down to this width; below it, CookiesPage hands off to the single-cookie
+// mobile carousel instead of a cramped in-between grid.
+const HONEYCOMB_MIN_WIDTH = 1024;
+
+// The smallest the honeycomb's circles are ever allowed to shrink to. Chosen
+// so 4-across still fits at HONEYCOMB_MIN_WIDTH (circle * 4.96 + wrap
+// padding <= 1024px — see the width math on Honeycomb below).
+const HONEYCOMB_FLOOR_PX = 180;
 
 // Spans the real viewport, minus the dock's reserved strip, so whichever
 // layout is active below centres against the space actually available above
 // it. overflow:auto is a safety net — if a layout is ever still taller than
 // the available height, it scrolls instead of clipping off-screen.
 const CookieGridWrap = styled.div`
-  --circle-size: clamp(220px, 24vmin, 340px);
+  --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 27vmin, 380px);
   position: fixed;
   inset: 0 0 ${DOCK_RESERVE}px 0;
   z-index: 1;
@@ -57,19 +63,16 @@ const CookieGridWrap = styled.div`
 // (straight down, or straight sideways) — anything tighter than ~1.15x and a
 // neighbouring circle clips straight through the label text.
 //
-// Width is (circle-size * 4.96) at minimum (circle-size floors at 220px),
-// i.e. ~1091px — HONEYCOMB_MIN_WIDTH gives that some margin, below which
-// CompactGrid takes over instead.
+// Width is (circle-size * 4.96) at minimum (circle-size floors at
+// HONEYCOMB_FLOOR_PX), i.e. ~893px — comfortably inside HONEYCOMB_MIN_WIDTH
+// once the wrap's own padding is accounted for. CookiesPage only ever
+// mounts this below that width via the mobile carousel instead, so no
+// internal display toggle is needed here.
 const ROW_SPACING = 1.32;
 const Honeycomb = styled.div`
-  display: none;
-
-  @media (min-width: ${HONEYCOMB_MIN_WIDTH}px) {
-    display: block;
-    position: relative;
-    width: calc(var(--circle-size) * ${ROW_SPACING * 3 + 1});
-    height: calc(var(--circle-size) * ${ROW_SPACING + 1});
-  }
+  position: relative;
+  width: calc(var(--circle-size) * ${ROW_SPACING * 3 + 1});
+  height: calc(var(--circle-size) * ${ROW_SPACING + 1});
 `;
 
 const HoneycombItem = styled.div<{ $x: number; $y: number; $z: number }>`
@@ -84,32 +87,6 @@ const HoneycombItem = styled.div<{ $x: number; $y: number; $z: number }>`
 // sits centred above the gap between two base circles.
 const NESTED_X = [ROW_SPACING * 0.5, ROW_SPACING * 1.5, ROW_SPACING * 2.5];
 const BASE_X = [0, ROW_SPACING, ROW_SPACING * 2, ROW_SPACING * 3];
-
-// Fallback for viewports too narrow for the honeycomb: a plain 2-column
-// grid, with its own smaller --circle-size so two columns comfortably fit.
-//
-// 7 cookies in 2 columns means 4 rows, so the circle also has to be capped
-// by available HEIGHT, not just width — otherwise 4 rows of up-to-260px
-// circles is taller than the screen and the top/bottom rows end up needing a
-// scroll nobody realises is there. The height budget is CookieGridWrap's own
-// height (100vh - DOCK_RESERVE) minus its 24px top+bottom padding minus the
-// 3 row-gaps (32px each), divided across 4 rows.
-const ROW_GAP = 32;
-const GRID_HEIGHT_BUDGET = DOCK_RESERVE + 48 + ROW_GAP * 3;
-const CompactGrid = styled.div`
-  --circle-size: min(
-    clamp(120px, 30vw, 260px),
-    calc(25vh - ${GRID_HEIGHT_BUDGET / 4}px)
-  );
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: ${ROW_GAP}px 24px;
-  justify-items: center;
-
-  @media (min-width: ${HONEYCOMB_MIN_WIDTH}px) {
-    display: none;
-  }
-`;
 
 function CookiesDesktop() {
   const navigate = useNavigate();
@@ -137,12 +114,6 @@ function CookiesDesktop() {
             </HoneycombItem>
           ))}
         </Honeycomb>
-
-        <CompactGrid>
-          {cookies.map((cookie) => (
-            <CookieCard key={cookie.id} cookie={cookie} onClick={setActiveCookie} />
-          ))}
-        </CompactGrid>
       </CookieGridWrap>
 
       {activeCookie && (
@@ -154,6 +125,9 @@ function CookiesDesktop() {
 }
 
 export default function CookiesPage() {
-  const isTouch = useIsTouch();
-  return isTouch ? <MobileCookies /> : <CookiesDesktop />;
+  // Local to this page rather than the shared useIsTouch breakpoint — the
+  // honeycomb needs the full range down to HONEYCOMB_MIN_WIDTH, with no
+  // in-between grid, so it hands off straight to the single-cookie carousel.
+  const belowHoneycomb = useMediaQuery(`(max-width: ${HONEYCOMB_MIN_WIDTH - 1}px)`);
+  return belowHoneycomb ? <MobileCookies /> : <CookiesDesktop />;
 }

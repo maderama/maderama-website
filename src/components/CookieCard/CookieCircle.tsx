@@ -1,4 +1,9 @@
-import { CookieImageWrapper, CookiePlaceholder, CookieLabelSvg } from "./CookieCard.styles";
+import {
+  CookieImageWrapper,
+  CookieImageClip,
+  CookiePlaceholder,
+  CookieLabelSvg,
+} from "./CookieCard.styles";
 import type { Cookie } from "./CookieCard";
 
 // Circle has radius 130 (the 260px reference cookie); the label curves
@@ -39,11 +44,19 @@ export default function CookieCircle({ cookie }: { cookie: Cookie }) {
   return (
     <CookieImageWrapper>
       {cookie.image ? (
-        <img
-          src={cookie.image}
-          alt={cookie.name}
-          style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-        />
+        <CookieImageClip>
+          <img
+            src={cookie.image}
+            alt={cookie.name}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: cookie.imagePosition ?? "50% 50%",
+              transform: cookie.imageZoom ? `scale(${cookie.imageZoom})` : undefined,
+            }}
+          />
+        </CookieImageClip>
       ) : (
         <CookiePlaceholder>{cookie.emoji}</CookiePlaceholder>
       )}

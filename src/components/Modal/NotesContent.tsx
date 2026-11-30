@@ -1,4 +1,6 @@
 import {
+  NotesColumn,
+  NotesFooterGroup,
   NotesCookieName,
   NotesYield,
   NotesSection,
@@ -33,7 +35,7 @@ export default function NotesContent({ cookie }: { cookie: Cookie }) {
   const method = cookie.method ?? defaultMethod;
 
   return (
-    <>
+    <NotesColumn>
       <NotesTimestamp>{timestamp}</NotesTimestamp>
       <NotesCookieName>
         {cookie.name} {cookie.emoji}
@@ -52,15 +54,17 @@ export default function NotesContent({ cookie }: { cookie: Cookie }) {
           </IngredientGroup>
         ))}
       </NotesSection>
-      <NotesSection>
-        <NotesHeading>Method</NotesHeading>
-        <MethodList>
-          {method.map((step, i) => (
-            <MethodItem key={i}>{step}</MethodItem>
-          ))}
-        </MethodList>
-      </NotesSection>
-      {cookie.credit && <NotesCredit>{cookie.credit}</NotesCredit>}
-    </>
+      <NotesFooterGroup>
+        <NotesSection>
+          <NotesHeading>Method</NotesHeading>
+          <MethodList>
+            {method.map((step, i) => (
+              <MethodItem key={i}>{step}</MethodItem>
+            ))}
+          </MethodList>
+        </NotesSection>
+        {cookie.credit && <NotesCredit>{cookie.credit}</NotesCredit>}
+      </NotesFooterGroup>
+    </NotesColumn>
   );
 }

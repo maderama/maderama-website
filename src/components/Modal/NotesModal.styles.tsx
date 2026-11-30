@@ -26,6 +26,22 @@ export const ResizeHandle = styled.div`
   z-index: 10;
 `;
 
+// Fills the scrollable body's full height so NotesFooterGroup's auto margin
+// has slack to push into — otherwise short recipes leave the method/credit
+// block sitting high up instead of flush with longer recipes' bottom edge.
+export const NotesColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+`;
+
+// Method (and credit, if present) stay pinned to the bottom of NotesColumn
+// regardless of how little content precedes them, so every recipe's footer
+// lands at the same height.
+export const NotesFooterGroup = styled.div`
+  margin-top: auto;
+`;
+
 export const NotesBody = styled.div`
   flex: 1;
   overflow-y: auto;

@@ -16,7 +16,7 @@ export const GlobalStyles = createGlobalStyle`
     line-height: 1.5;
     font-weight: 400;
 
-    color-scheme: light dark;
+    color-scheme: light;
     color: rgba(0, 0, 0, 0.87);
     background-color: #f8f8f8;
     overflow: hidden;

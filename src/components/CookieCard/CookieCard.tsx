@@ -11,6 +11,10 @@ export type Cookie = {
   name: string;
   emoji: string;
   image?: string;
+  // Zoom factor applied to the photo inside its circle (1 = fit, 1.3 = 30% closer in).
+  imageZoom?: number;
+  // CSS object-position for the photo, e.g. "50% 30%" to shift focus upward.
+  imagePosition?: string;
   rotate?: number;
   // Where the curved name sits around the circle, in degrees (0 = top,
   // clockwise). Varies per cookie so the labels don't all line up the same way.

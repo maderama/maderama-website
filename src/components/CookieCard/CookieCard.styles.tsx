@@ -18,6 +18,17 @@ export const CookieImageWrapper = styled.div`
   height: var(--circle-size);
 `;
 
+// Clips the photo to the circle at a fixed size, independent of the
+// CookieImageWrapper (which must stay unclipped so the label can curve
+// outside the rim). Any zoom/scale on the <img> inside is contained here
+// instead of growing the visible circle.
+export const CookieImageClip = styled.div`
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+`;
+
 export const CookiePlaceholder = styled.div`
   width: 100%;
   height: 100%;

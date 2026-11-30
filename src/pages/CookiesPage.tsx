@@ -74,7 +74,7 @@ const PageHeader = styled.div`
 
   h1 {
     font-family: "Caveat", cursive;
-    font-size: clamp(30px, 4vmin, 44px);
+    font-size: clamp(38px, 5.5vmin, 56px);
     font-weight: 600;
     color: #3d2314;
     margin: 0;

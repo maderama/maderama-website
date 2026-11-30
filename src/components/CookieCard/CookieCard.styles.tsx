@@ -7,6 +7,12 @@ export const CardWrapper = styled(motion.div)`
   align-items: center;
   cursor: pointer;
   user-select: none;
+  filter: drop-shadow(0 8px 12px rgba(60, 40, 20, 0.25));
+  transition: filter 0.2s ease;
+
+  &:hover {
+    filter: drop-shadow(0 16px 20px rgba(60, 40, 20, 0.35));
+  }
 `;
 
 // Sized off the --circle-size custom property set by the honeycomb layout
@@ -38,7 +44,6 @@ export const CookiePlaceholder = styled.div`
   align-items: center;
   justify-content: center;
   font-size: calc(var(--circle-size) * 0.415);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
 `;
 
 // Sized proportionally beyond the circle (radius 130 of a 260px reference

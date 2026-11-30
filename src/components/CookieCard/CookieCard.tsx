@@ -34,7 +34,8 @@ type CookieCardProps = {
 export default function CookieCard({ cookie, onClick }: CookieCardProps) {
   return (
     <CardWrapper
-      whileHover={{ scale: 1.08 }}
+      style={{ rotate: cookie.rotate ?? 0 }}
+      whileHover={{ scale: 1.08, y: -6, rotate: 0 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       onClick={() => onClick(cookie)}
     >

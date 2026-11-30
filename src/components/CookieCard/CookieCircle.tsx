@@ -39,7 +39,6 @@ function buildLabelPath(centerAngle: number) {
 
 export default function CookieCircle({ cookie }: { cookie: Cookie }) {
   const labelAngle = cookie.labelAngle ?? 0;
-  const labelRotate = cookie.rotate ?? 0;
 
   return (
     <CookieImageWrapper>
@@ -61,7 +60,7 @@ export default function CookieCircle({ cookie }: { cookie: Cookie }) {
         <CookiePlaceholder>{cookie.emoji}</CookiePlaceholder>
       )}
       {/* Name curves around the circle, clear of its rim; position varies per cookie */}
-      <CookieLabelSvg viewBox="0 0 380 380" style={{ transform: `rotate(${labelRotate}deg)` }}>
+      <CookieLabelSvg viewBox="0 0 380 380">
         <defs>
           <path id={`curve-${cookie.id}`} d={buildLabelPath(labelAngle)} fill="none" />
         </defs>

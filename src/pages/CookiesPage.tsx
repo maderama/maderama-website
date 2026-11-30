@@ -36,20 +36,57 @@ const HONEYCOMB_MIN_WIDTH = 1024;
 // padding <= 1024px — see the width math on Honeycomb below).
 const HONEYCOMB_FLOOR_PX = 180;
 
-// Spans the real viewport, minus the dock's reserved strip, so whichever
-// layout is active below centres against the space actually available above
-// it. overflow:auto is a safety net — if a layout is ever still taller than
-// the available height, it scrolls instead of clipping off-screen.
+// Reserved strip at the top for PageHeader below, so the honeycomb centres
+// itself in the space actually left over instead of running underneath it.
+const HEADER_RESERVE = 72;
+
+// Spans the real viewport, minus the header and dock's reserved strips, so
+// whichever layout is active below centres against the space actually
+// available between them. overflow:auto is a safety net — if a layout is
+// ever still taller than the available height, it scrolls instead of
+// clipping off-screen.
 const CookieGridWrap = styled.div`
   --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 27vmin, 380px);
   position: fixed;
-  inset: 0 0 ${DOCK_RESERVE}px 0;
+  inset: ${HEADER_RESERVE}px 0 ${DOCK_RESERVE}px 0;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: auto;
   padding: 24px;
+`;
+
+// Handwritten-feeling header, centred above the honeycomb. pointer-events:
+// none so it never blocks clicks on whatever cookie ends up underneath it.
+const PageHeader = styled.div`
+  position: fixed;
+  top: 22px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+
+  h1 {
+    font-family: "Caveat", cursive;
+    font-size: clamp(30px, 4vmin, 44px);
+    font-weight: 600;
+    color: #3d2314;
+    margin: 0;
+    transform: rotate(-2deg);
+  }
+`;
+
+const PageHint = styled.p`
+  font-family: "Instrument Serif", serif;
+  font-size: 14px;
+  color: #888;
+  margin: 0;
 `;
 
 // A packed honeycomb cluster: 4 circles as the base row, 3 circles nested
@@ -75,10 +112,16 @@ const Honeycomb = styled.div`
   height: calc(var(--circle-size) * ${ROW_SPACING + 1});
 `;
 
-const HoneycombItem = styled.div<{ $x: number; $y: number; $z: number }>`
+const HoneycombItem = styled.div<{
+  $x: number;
+  $y: number;
+  $z: number;
+  $offsetX?: number;
+  $offsetY?: number;
+}>`
   position: absolute;
-  top: calc(var(--circle-size) * ${(p) => p.$y});
-  left: calc(var(--circle-size) * ${(p) => p.$x});
+  top: calc(var(--circle-size) * ${(p) => p.$y} + ${(p) => p.$offsetY ?? 0}px);
+  left: calc(var(--circle-size) * ${(p) => p.$x} + ${(p) => p.$offsetX ?? 0}px);
   z-index: ${(p) => p.$z};
 `;
 
@@ -87,6 +130,21 @@ const HoneycombItem = styled.div<{ $x: number; $y: number; $z: number }>`
 // sits centred above the gap between two base circles.
 const NESTED_X = [ROW_SPACING * 0.5, ROW_SPACING * 1.5, ROW_SPACING * 2.5];
 const BASE_X = [0, ROW_SPACING, ROW_SPACING * 2, ROW_SPACING * 3];
+
+// Small hand-placed nudges (px) so the cluster doesn't read as a perfect
+// grid — a few circles sit slightly off their exact slot, like they were set
+// down by hand rather than laid out by a ruler.
+const NESTED_OFFSET = [
+  { x: -8, y: 5 },
+  { x: 0, y: 0 },
+  { x: 7, y: -6 },
+];
+const BASE_OFFSET = [
+  { x: 5, y: 7 },
+  { x: -7, y: -4 },
+  { x: 0, y: 0 },
+  { x: 6, y: 4 },
+];
 
 function CookiesDesktop() {
   const navigate = useNavigate();
@@ -101,15 +159,34 @@ function CookiesDesktop() {
       <SparkleCursor colors={["#e63946", "#2e7d32", "#ffd700"]} />
       <BackButton onClick={() => navigate("/")}>←</BackButton>
 
+      <PageHeader>
+        <h1>christmas bake box &apos;26</h1>
+        <PageHint>tap a cookie for the recipe →</PageHint>
+      </PageHeader>
+
       <CookieGridWrap>
         <Honeycomb>
           {nestedRow.map((cookie, i) => (
-            <HoneycombItem key={cookie.id} $x={NESTED_X[i]} $y={0} $z={1}>
+            <HoneycombItem
+              key={cookie.id}
+              $x={NESTED_X[i]}
+              $y={0}
+              $z={1}
+              $offsetX={NESTED_OFFSET[i]?.x}
+              $offsetY={NESTED_OFFSET[i]?.y}
+            >
               <CookieCard cookie={cookie} onClick={setActiveCookie} />
             </HoneycombItem>
           ))}
           {baseRow.map((cookie, i) => (
-            <HoneycombItem key={cookie.id} $x={BASE_X[i]} $y={ROW_SPACING} $z={2}>
+            <HoneycombItem
+              key={cookie.id}
+              $x={BASE_X[i]}
+              $y={ROW_SPACING}
+              $z={2}
+              $offsetX={BASE_OFFSET[i]?.x}
+              $offsetY={BASE_OFFSET[i]?.y}
+            >
               <CookieCard cookie={cookie} onClick={setActiveCookie} />
             </HoneycombItem>
           ))}

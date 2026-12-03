@@ -57,7 +57,10 @@ export const CarouselArea = styled.div`
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
+  // space-between (not center) so once the cookie hits its max-width cap,
+  // the leftover width lands in the gaps next to it instead of outside the
+  // arrows — pins the arrows to the container's edges.
+  justify-content: space-between;
   gap: var(--gap);
   padding: var(--pad);
   min-height: 0;
@@ -75,6 +78,11 @@ export const ArrowButton = styled.button`
   color: #333;
   cursor: pointer;
   flex: none;
+  // Above ChristmasLights' z-index:1 — its own background covers whatever
+  // bulb/wire would otherwise sit right behind it, instead of the lights
+  // needing to know to leave a gap there.
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;

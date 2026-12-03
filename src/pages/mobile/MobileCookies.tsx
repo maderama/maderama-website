@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { cookies } from "../../data/cookies";
 import NotesSheet from "../../components/mobile/NotesSheet";
 import NotesContent from "../../components/Modal/NotesContent";
+import ChristmasLights from "../../components/ChristmasLights/ChristmasLights";
 import {
   CookiesScreen,
   CookiesHeader,
@@ -35,6 +36,7 @@ export default function MobileCookies() {
 
   return (
     <CookiesScreen>
+      <ChristmasLights />
       <CookiesHeader>
         <HomeLink onClick={() => navigate("/")} aria-label="Home">
           ←

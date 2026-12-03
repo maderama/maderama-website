@@ -6,6 +6,7 @@ import MacDock from "../components/Dock/MacDock";
 import CookieCard, { Cookie } from "../components/CookieCard/CookieCard";
 import NotesModal, { DOCK_RESERVE } from "../components/Modal/NotesModal";
 import SparkleCursor from "../components/SparkleCursor/SparkleCursor";
+import ChristmasLights from "../components/ChristmasLights/ChristmasLights";
 import MobileCookies from "./mobile/MobileCookies";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { cookies } from "../data/cookies";
@@ -32,13 +33,22 @@ const GridBackground = styled.div`
 const HONEYCOMB_MIN_WIDTH = 1024;
 
 // The smallest the honeycomb's circles are ever allowed to shrink to. Chosen
-// so 4-across still fits at HONEYCOMB_MIN_WIDTH (circle * 4.96 + wrap
+// so 4-across still fits at HONEYCOMB_MIN_WIDTH (circle * ~5.42 + wrap
 // padding <= 1024px — see the width math on Honeycomb below).
-const HONEYCOMB_FLOOR_PX = 180;
+const HONEYCOMB_FLOOR_PX = 170;
+
+// Fraction of circle-size that a cookie's label SVG extends past the
+// circle's own box (mirrors CookieLabelSvg's -0.2308/1.4615 box in
+// CookieCircle.tsx). Used below for the honeycomb's own left/right/bottom
+// margin, wherever a label (or a card's own small rotate() tilt) genuinely
+// spills past the cluster's unrotated rectangle.
+const LABEL_OVERFLOW = 0.2308;
 
 // Reserved strip at the top for PageHeader below, so the honeycomb centres
 // itself in the space actually left over instead of running underneath it.
-const HEADER_RESERVE = 72;
+// Matches DOCK_RESERVE so that space is symmetric top/bottom — otherwise the
+// honeycomb centres in a lopsided zone and reads as off-centre on the page.
+const HEADER_RESERVE = DOCK_RESERVE;
 
 // Spans the real viewport, minus the header and dock's reserved strips, so
 // whichever layout is active below centres against the space actually
@@ -46,7 +56,7 @@ const HEADER_RESERVE = 72;
 // ever still taller than the available height, it scrolls instead of
 // clipping off-screen.
 const CookieGridWrap = styled.div`
-  --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 27vmin, 380px);
+  --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 23.5vmin, 335px);
   position: fixed;
   inset: ${HEADER_RESERVE}px 0 ${DOCK_RESERVE}px 0;
   z-index: 1;
@@ -61,14 +71,14 @@ const CookieGridWrap = styled.div`
 // none so it never blocks clicks on whatever cookie ends up underneath it.
 const PageHeader = styled.div`
   position: fixed;
-  top: 22px;
+  top: 60px;
   left: 0;
   right: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   pointer-events: none;
   text-align: center;
 
@@ -76,6 +86,7 @@ const PageHeader = styled.div`
     font-family: "Caveat", cursive;
     font-size: clamp(38px, 5.5vmin, 56px);
     font-weight: 600;
+    line-height: 1;
     color: #3d2314;
     margin: 0;
     transform: rotate(-2deg);
@@ -85,8 +96,9 @@ const PageHeader = styled.div`
 const PageHint = styled.p`
   font-family: "Instrument Serif", serif;
   font-size: 14px;
+  line-height: 1;
   color: #888;
-  margin: 0;
+  margin: 4px 0 0 0;
 `;
 
 // A packed honeycomb cluster: 4 circles as the base row, 3 circles nested
@@ -100,16 +112,32 @@ const PageHint = styled.p`
 // (straight down, or straight sideways) — anything tighter than ~1.15x and a
 // neighbouring circle clips straight through the label text.
 //
-// Width is (circle-size * 4.96) at minimum (circle-size floors at
-// HONEYCOMB_FLOOR_PX), i.e. ~893px — comfortably inside HONEYCOMB_MIN_WIDTH
-// once the wrap's own padding is accounted for. CookiesPage only ever
-// mounts this below that width via the mobile carousel instead, so no
-// internal display toggle is needed here.
+// LABEL_OVERFLOW (declared above, by HEADER_RESERVE) is reused here:
+// Interior circles have a neighbour's gap to spill into, but the
+// honeycomb's two outer edges don't — without this margin, a long label on
+// the leftmost/rightmost circle runs past the viewport edge and gets
+// clipped instead of just scrolling. The same margin is added below too,
+// for the base row's downward-curving labels (every cookie's labelAngle
+// puts the label on the bottom half of its circle, so only the bottom
+// edge needs it — the top edge has no label to make room for).
+//
+// No overflow: hidden here on purpose — a hovered card needs to scale up
+// and lift its shadow past this box without getting clipped. The slack
+// CookieGridWrap already has from HEADER_RESERVE/DOCK_RESERVE/padding is
+// what keeps it from scrolling (each card's rotate() tilt only grows its
+// bounding box by a few px, well inside that slack) — see CookieGridWrap's
+// own comment.
+//
+// Width is (circle-size * (4.96 + 2*LABEL_OVERFLOW)) at minimum (circle-size
+// floors at HONEYCOMB_FLOOR_PX) — comfortably inside HONEYCOMB_MIN_WIDTH once
+// the wrap's own padding is accounted for. CookiesPage only ever mounts this
+// below that width via the mobile carousel instead, so no internal display
+// toggle is needed here.
 const ROW_SPACING = 1.32;
 const Honeycomb = styled.div`
   position: relative;
-  width: calc(var(--circle-size) * ${ROW_SPACING * 3 + 1});
-  height: calc(var(--circle-size) * ${ROW_SPACING + 1});
+  width: calc(var(--circle-size) * ${ROW_SPACING * 3 + 1 + LABEL_OVERFLOW * 2});
+  height: calc(var(--circle-size) * ${ROW_SPACING + 1 + LABEL_OVERFLOW});
 `;
 
 const HoneycombItem = styled.div<{
@@ -127,9 +155,20 @@ const HoneycombItem = styled.div<{
 
 // Nested row sits higher (y=0); base row sits lower (y=ROW_SPACING) and in
 // front. Nested-row items are offset by half the base row's spacing so each
-// sits centred above the gap between two base circles.
-const NESTED_X = [ROW_SPACING * 0.5, ROW_SPACING * 1.5, ROW_SPACING * 2.5];
-const BASE_X = [0, ROW_SPACING, ROW_SPACING * 2, ROW_SPACING * 3];
+// sits centred above the gap between two base circles. All shifted right by
+// LABEL_OVERFLOW so that margin lands equally on both sides of the wider
+// Honeycomb box above.
+const NESTED_X = [
+  ROW_SPACING * 0.5 + LABEL_OVERFLOW,
+  ROW_SPACING * 1.5 + LABEL_OVERFLOW,
+  ROW_SPACING * 2.5 + LABEL_OVERFLOW,
+];
+const BASE_X = [
+  LABEL_OVERFLOW,
+  ROW_SPACING + LABEL_OVERFLOW,
+  ROW_SPACING * 2 + LABEL_OVERFLOW,
+  ROW_SPACING * 3 + LABEL_OVERFLOW,
+];
 
 // Small hand-placed nudges (px) so the cluster doesn't read as a perfect
 // grid — a few circles sit slightly off their exact slot, like they were set
@@ -156,6 +195,7 @@ function CookiesDesktop() {
     <>
       <GlobalStyles />
       <GridBackground />
+      <ChristmasLights />
       <SparkleCursor colors={["#e63946", "#2e7d32", "#ffd700"]} />
       <BackButton onClick={() => navigate("/")}>←</BackButton>
 

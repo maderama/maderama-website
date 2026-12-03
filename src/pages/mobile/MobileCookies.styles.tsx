@@ -105,7 +105,6 @@ export const BigCookieCircle = styled.div`
   width: var(--circle-cap);
   height: var(--circle-cap);
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #e8b07a, #c4784a);
   display: flex;
   align-items: center;
   justify-content: center;

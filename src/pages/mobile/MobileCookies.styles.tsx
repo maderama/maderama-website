@@ -88,7 +88,12 @@ export const ArrowButton = styled.button`
   justify-content: center;
 `;
 
+// --circle-size is what CookieImageWrapper/CookieImageClip (shared with
+// desktop's CookieCard) size themselves off of — aliasing it to --circle-cap
+// here is what lets this reuse desktop's exact circle+shadow treatment
+// instead of maintaining a second, drifting copy of it.
 export const BigCookie = styled(motion.button)`
+  --circle-size: var(--circle-cap);
   flex: 1;
   max-width: var(--circle-cap);
   display: flex;
@@ -99,18 +104,6 @@ export const BigCookie = styled(motion.button)`
   border: none;
   cursor: pointer;
   padding: 0;
-`;
-
-export const BigCookieCircle = styled.div`
-  width: var(--circle-cap);
-  height: var(--circle-cap);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(var(--circle-cap) * 0.44);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-  overflow: hidden;
 `;
 
 export const BigCookieLabel = styled.span`

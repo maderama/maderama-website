@@ -6,13 +6,17 @@ import NotesSheet from "../../components/mobile/NotesSheet";
 import NotesContent from "../../components/Modal/NotesContent";
 import ChristmasLights from "../../components/ChristmasLights/ChristmasLights";
 import {
+  CookieImageWrapper,
+  CookieImageClip,
+  CookiePlaceholder,
+} from "../../components/CookieCard/CookieCard.styles";
+import {
   CookiesScreen,
   CookiesHeader,
   HomeLink,
   CarouselArea,
   ArrowButton,
   BigCookie,
-  BigCookieCircle,
   BigCookieLabel,
   TapHint,
 } from "./MobileCookies.styles";
@@ -59,17 +63,25 @@ export default function MobileCookies() {
             whileTap={{ scale: 0.95 }}
             onClick={() => setRecipeOpen(true)}
           >
-            <BigCookieCircle>
+            <CookieImageWrapper>
               {cookie.image ? (
-                <img
-                  src={cookie.image}
-                  alt={cookie.name}
-                  style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-                />
+                <CookieImageClip>
+                  <img
+                    src={cookie.image}
+                    alt={cookie.name}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: cookie.imagePosition ?? "50% 50%",
+                      transform: cookie.imageZoom ? `scale(${cookie.imageZoom})` : undefined,
+                    }}
+                  />
+                </CookieImageClip>
               ) : (
-                cookie.emoji
+                <CookiePlaceholder>{cookie.emoji}</CookiePlaceholder>
               )}
-            </BigCookieCircle>
+            </CookieImageWrapper>
             <BigCookieLabel>{cookie.name}</BigCookieLabel>
             <TapHint>tap for the recipe</TapHint>
           </BigCookie>

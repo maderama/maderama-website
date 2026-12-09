@@ -44,6 +44,20 @@ const HONEYCOMB_FLOOR_PX = 170;
 // spills past the cluster's unrotated rectangle.
 const LABEL_OVERFLOW = 0.2308;
 
+// Spacing between honeycomb circles, as a multiple of circle diameter (see
+// the full rationale on Honeycomb below). Declared up here, ahead of
+// Honeycomb itself, because HONEYCOMB_WIDTH_RATIO/HONEYCOMB_HEIGHT_RATIO and
+// CookiesDesktop's height-cap math (below) both need it too.
+const ROW_SPACING = 1.32;
+
+// Honeycomb's own width/height as a multiple of --circle-size, factored out
+// of its width/height calc below so CookiesDesktop's height-cap measurement
+// (which needs the same ratios, to know how big a circle can be before the
+// honeycomb overflows the space actually available below the header) can't
+// silently drift out of sync with it.
+const HONEYCOMB_WIDTH_RATIO = ROW_SPACING * 3 + 1 + LABEL_OVERFLOW * 2;
+const HONEYCOMB_HEIGHT_RATIO = ROW_SPACING + 1 + LABEL_OVERFLOW;
+
 // Fallback top reserve for the very first paint, before CookiesDesktop has
 // measured PageHeader's real height below. PageHeader's h1 is sized off
 // vmin, so its true height varies with viewport and can't be hardcoded
@@ -58,24 +72,43 @@ const HEADER_RESERVE_FALLBACK = DOCK_RESERVE;
 // once it's actually underneath that strip.
 const HEADER_HOVER_CLEARANCE = 40;
 
+// CookieGridWrap's own padding, in px (see CookieGridWrap below). Pulled out
+// as a constant because CookiesDesktop's height-cap math (below) needs to
+// subtract the same amount it's styled with.
+const WRAP_PADDING = 24;
+
+// Never let the height-based cap (below) shrink circles past this, even on
+// an absurdly short window — past this point overflow:auto scrolling (now
+// actually reachable top-to-bottom, see CookieGridWrap's margin:auto note)
+// takes over instead of the design collapsing to illegible dots.
+const HEIGHT_CAP_MIN_PX = 60;
+
 // Spans the real viewport, minus the header and dock's reserved strips, so
 // whichever layout is active below centres against the space actually
 // available between them. overflow:auto is a safety net — if a layout is
 // ever still taller than the available height, it scrolls instead of
-// clipping off-screen. Top inset comes from the --top-reserve custom
-// property (set inline by CookiesDesktop off PageHeader's measured height)
-// rather than a hardcoded guess, so it tracks the header's real rendered
-// size instead of drifting out of sync with it.
+// clipping off-screen; margin:auto on Honeycomb (rather than align/justify-
+// content: center here) is what makes that scrolling actually reach the
+// clipped edge — centering overflowing content via align-items/justify-
+// content leaves the "before" side unreachable by scroll in every browser.
+// Top inset comes from the --top-reserve custom property (set inline by
+// CookiesDesktop off PageHeader's measured height) rather than a hardcoded
+// guess, so it tracks the header's real rendered size instead of drifting
+// out of sync with it. --circle-size is additionally capped by --height-cap
+// (also set inline by CookiesDesktop, off the real space left between the
+// header and the dock reserve) so on a short viewport — e.g. a 13" laptop
+// screen with the real macOS Dock visible, which can shrink the browser's
+// usable height well below what 23.5vmin assumes — circles shrink enough
+// that the honeycomb actually fits, rather than overflowing upward past
+// PageHeader.
 const CookieGridWrap = styled.div`
-  --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 23.5vmin, 335px);
+  --circle-size: min(clamp(${HONEYCOMB_FLOOR_PX}px, 23.5vmin, 335px), var(--height-cap, 335px));
   position: fixed;
   inset: var(--top-reserve, ${HEADER_RESERVE_FALLBACK}px) 0 ${DOCK_RESERVE}px 0;
   z-index: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: auto;
-  padding: 24px;
+  padding: ${WRAP_PADDING}px;
 `;
 
 // Handwritten-feeling header, centred above the honeycomb. pointer-events:
@@ -144,11 +177,15 @@ const PageHint = styled.p`
 // the wrap's own padding is accounted for. CookiesPage only ever mounts this
 // below that width via the mobile carousel instead, so no internal display
 // toggle is needed here.
-const ROW_SPACING = 1.32;
+//
+// margin: auto (rather than centering via CookieGridWrap's flex alignment)
+// is what keeps this scrollable all the way to its top edge if it ever does
+// overflow CookieGridWrap — see CookieGridWrap's own comment.
 const Honeycomb = styled.div`
   position: relative;
-  width: calc(var(--circle-size) * ${ROW_SPACING * 3 + 1 + LABEL_OVERFLOW * 2});
-  height: calc(var(--circle-size) * ${ROW_SPACING + 1 + LABEL_OVERFLOW});
+  margin: auto;
+  width: calc(var(--circle-size) * ${HONEYCOMB_WIDTH_RATIO});
+  height: calc(var(--circle-size) * ${HONEYCOMB_HEIGHT_RATIO});
 `;
 
 const HoneycombItem = styled.div<{
@@ -204,19 +241,47 @@ function CookiesDesktop() {
 
   const headerRef = useRef<HTMLDivElement>(null);
   const [topReserve, setTopReserve] = useState(HEADER_RESERVE_FALLBACK + HEADER_HOVER_CLEARANCE);
+  // Upper bound (335px, Honeycomb's own max) until the first real measurement
+  // lands, so initial paint matches 23.5vmin exactly — same as --top-reserve's
+  // fallback above, this never visibly shrinks anything on first paint.
+  const [heightCap, setHeightCap] = useState(335);
 
   // PageHeader's height isn't fixed — its h1 is sized off vmin — so it's
   // measured for real rather than guessed, and re-measured whenever that
   // changes (window resize, or a font swap/load shifting its layout).
+  //
+  // Also derives --height-cap here, off the same measurement: the vertical
+  // space actually left for Honeycomb is window.innerHeight minus this
+  // header reserve, minus DOCK_RESERVE, minus CookieGridWrap's own padding
+  // on both edges — divided by HONEYCOMB_HEIGHT_RATIO to get the largest
+  // --circle-size that still fits that space without overflowing. This is
+  // what keeps the honeycomb from overflowing past PageHeader on a short
+  // viewport (e.g. a 13" laptop with the real macOS Dock visible shrinking
+  // the browser's usable height) — 23.5vmin alone has no idea how much of
+  // the viewport those fixed strips reserve.
+  //
+  // window's own resize listener is needed alongside the ResizeObserver:
+  // once PageHeader's h1 bottoms out at its vmin clamp's 38px floor, further
+  // height changes stop moving header's rect at all, so the ResizeObserver
+  // alone would stop firing even though window.innerHeight (and therefore
+  // the space left for Honeycomb) keeps changing.
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const measure = () =>
-      setTopReserve(header.getBoundingClientRect().bottom + HEADER_HOVER_CLEARANCE);
+    const measure = () => {
+      const reserve = header.getBoundingClientRect().bottom + HEADER_HOVER_CLEARANCE;
+      setTopReserve(reserve);
+      const availableHeight = window.innerHeight - reserve - DOCK_RESERVE - WRAP_PADDING * 2;
+      setHeightCap(Math.max(availableHeight / HONEYCOMB_HEIGHT_RATIO, HEIGHT_CAP_MIN_PX));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(header);
-    return () => observer.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   return (
@@ -232,7 +297,14 @@ function CookiesDesktop() {
         <PageHint>tap a cookie for the recipe →</PageHint>
       </PageHeader>
 
-      <CookieGridWrap style={{ "--top-reserve": `${topReserve}px` } as React.CSSProperties}>
+      <CookieGridWrap
+        style={
+          {
+            "--top-reserve": `${topReserve}px`,
+            "--height-cap": `${heightCap}px`,
+          } as React.CSSProperties
+        }
+      >
         <Honeycomb>
           {nestedRow.map((cookie, i) => (
             <HoneycombItem

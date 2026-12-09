@@ -119,7 +119,7 @@ export const cookies: Cookie[] = [
     name: "spiced apple caramels",
     emoji: "🍎🍮",
     image: "/images/caramel.png",
-    imageZoom: 1,
+    imageZoom: 0.9,
     imagePosition: "50% 25%",
     rotate: -3,
     labelAngle: 145,

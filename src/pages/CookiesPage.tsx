@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { GlobalStyles } from "../__styles__/GlobalStyles";
@@ -44,21 +44,32 @@ const HONEYCOMB_FLOOR_PX = 170;
 // spills past the cluster's unrotated rectangle.
 const LABEL_OVERFLOW = 0.2308;
 
-// Reserved strip at the top for PageHeader below, so the honeycomb centres
-// itself in the space actually left over instead of running underneath it.
-// Matches DOCK_RESERVE so that space is symmetric top/bottom — otherwise the
-// honeycomb centres in a lopsided zone and reads as off-centre on the page.
-const HEADER_RESERVE = DOCK_RESERVE;
+// Fallback top reserve for the very first paint, before CookiesDesktop has
+// measured PageHeader's real height below. PageHeader's h1 is sized off
+// vmin, so its true height varies with viewport and can't be hardcoded
+// accurately — HEADER_HOVER_CLEARANCE (further down) covers the rest.
+const HEADER_RESERVE_FALLBACK = DOCK_RESERVE;
+
+// Extra clearance added on top of PageHeader's measured height, so a
+// hovered top-row card (whileHover in CookieCard: scale 1.08, y: -6) has
+// room to grow upward without its top edge reaching PageHeader's strip —
+// CookieGridWrap's stacking context is capped below PageHeader's z-index
+// (see PageHeader below), so no z-index on the card itself can rescue it
+// once it's actually underneath that strip.
+const HEADER_HOVER_CLEARANCE = 40;
 
 // Spans the real viewport, minus the header and dock's reserved strips, so
 // whichever layout is active below centres against the space actually
 // available between them. overflow:auto is a safety net — if a layout is
 // ever still taller than the available height, it scrolls instead of
-// clipping off-screen.
+// clipping off-screen. Top inset comes from the --top-reserve custom
+// property (set inline by CookiesDesktop off PageHeader's measured height)
+// rather than a hardcoded guess, so it tracks the header's real rendered
+// size instead of drifting out of sync with it.
 const CookieGridWrap = styled.div`
   --circle-size: clamp(${HONEYCOMB_FLOOR_PX}px, 23.5vmin, 335px);
   position: fixed;
-  inset: ${HEADER_RESERVE}px 0 ${DOCK_RESERVE}px 0;
+  inset: var(--top-reserve, ${HEADER_RESERVE_FALLBACK}px) 0 ${DOCK_RESERVE}px 0;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -191,6 +202,23 @@ function CookiesDesktop() {
   const nestedRow = cookies.slice(0, 3);
   const baseRow = cookies.slice(3);
 
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [topReserve, setTopReserve] = useState(HEADER_RESERVE_FALLBACK + HEADER_HOVER_CLEARANCE);
+
+  // PageHeader's height isn't fixed — its h1 is sized off vmin — so it's
+  // measured for real rather than guessed, and re-measured whenever that
+  // changes (window resize, or a font swap/load shifting its layout).
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const measure = () =>
+      setTopReserve(header.getBoundingClientRect().bottom + HEADER_HOVER_CLEARANCE);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <GlobalStyles />
@@ -199,12 +227,12 @@ function CookiesDesktop() {
       <SparkleCursor colors={["#e63946", "#2e7d32", "#ffd700"]} />
       <BackButton onClick={() => navigate("/")}>←</BackButton>
 
-      <PageHeader>
+      <PageHeader ref={headerRef}>
         <h1>christmas bake box &apos;26</h1>
         <PageHint>tap a cookie for the recipe →</PageHint>
       </PageHeader>
 
-      <CookieGridWrap>
+      <CookieGridWrap style={{ "--top-reserve": `${topReserve}px` } as React.CSSProperties}>
         <Honeycomb>
           {nestedRow.map((cookie, i) => (
             <HoneycombItem
